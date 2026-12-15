@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Task, TaskStatus } from '../types/task';
 
 interface TaskCardProps {
@@ -20,7 +21,11 @@ export function TaskCard({ task, onStatusChange, onDelete }: TaskCardProps) {
           ✕
         </button>
       </div>
-      <h3 className="task-title">{task.title}</h3>
+      <h3 className="task-title">
+        <Link to={`/task/${task.id}`} className="task-link">
+          {task.title}
+        </Link>
+      </h3>
       <p className="task-assignee">Виконавець: {task.assignee}</p>
       <div className="task-actions">
         <label htmlFor={`status-${task.id}`} className="sr-only">

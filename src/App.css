@@ -366,3 +366,284 @@
   color: #3961ee;
   line-height: 1;
 }
+
+/* Міні-бейджі на картці дошки */
+.card-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.mini-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.meta-neutral {
+  background: rgba(8, 29, 86, 0.06);
+  color: #475580;
+}
+
+/* Пріоритети */
+.priority-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.priority-low {
+  background: rgba(189, 211, 199, 0.55);
+  color: #081d56;
+}
+
+.priority-medium {
+  background: rgba(57, 97, 238, 0.14);
+  color: #3961ee;
+}
+
+.priority-high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Сторінка деталей */
+.details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.edit-details-btn {
+  padding: 7px 14px;
+  background: #fbfaff;
+  color: #081d56;
+  border: 1px solid rgba(8, 29, 86, 0.2);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.edit-details-btn:hover {
+  background: #3961ee;
+  color: #fbfaff;
+  border-color: #3961ee;
+}
+
+.edit-details-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #081d56;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #081d56;
+  background: #fbfaff;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: 2px solid rgba(57, 97, 238, 0.3);
+  border-color: #3961ee;
+}
+
+.edit-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ghost-btn {
+  padding: 10px 18px;
+  background: transparent;
+  color: #475580;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.ghost-btn:hover {
+  background: #f1f5f9;
+  color: #081d56;
+}
+
+.details-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(214, 181, 238, 0.5);
+}
+
+.section-heading {
+  font-size: 1.05rem;
+  color: #081d56;
+  margin-bottom: 10px;
+}
+
+.task-description-text {
+  color: #081d56;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  background: #fbfaff;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(8, 29, 86, 0.08);
+}
+
+.empty-hint {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+/* Чек-лист підзавдань та прогрес-бар */
+.subtasks-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.subtasks-header .section-heading {
+  margin-bottom: 0;
+}
+
+.progress-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3961ee;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(214, 181, 238, 0.4);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: #3961ee;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.subtask-add-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.subtask-add-form input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  color: #081d56;
+  background: #fbfaff;
+}
+
+.subtask-add-form input:focus {
+  outline: 2px solid rgba(57, 97, 238, 0.3);
+  border-color: #3961ee;
+}
+
+.subtask-add-form button {
+  padding: 9px 16px;
+  background: #3961ee;
+  color: #fbfaff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.subtask-add-form button:hover {
+  background: #081d56;
+}
+
+.subtask-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subtask-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fbfaff;
+  border: 1px solid rgba(8, 29, 86, 0.08);
+  border-radius: 10px;
+}
+
+.subtask-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  font-size: 0.95rem;
+  color: #081d56;
+}
+
+.subtask-checkbox-label input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: #3961ee;
+  cursor: pointer;
+}
+
+.subtask-item.is-completed .subtask-checkbox-label span {
+  text-decoration: line-through;
+  color: #64748b;
+}

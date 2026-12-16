@@ -1,122 +1,11 @@
-import { useEffect, useState } from 'react';
-import { fetchInitialTasks } from '../api/tasksApi';
 import { AddTaskForm } from '../components/AddTaskForm';
 import { Header } from '../components/Header';
 import { KanbanColumn } from '../components/KanbanColumn';
-import type { Task, TaskStatus } from '../types/task';
-
-const STORAGE_KEY = 'kanban_tasks_v2';
+import { useTasks } from '../context/TasksContext';
 
 export function BoardPage() {
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved) as Task[];
-      } catch {
-        return [];
-      }
-    }
-    return [];
-  });
-
-  const [isLoading, setIsLoading] = useState<boolean>(tasks.length === 0);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isLoading) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    async function loadTasks() {
-      try {
-        setError(null);
-        const apiTasks = await fetchInitialTasks(controller.signal);
-        setTasks(apiTasks);
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Сталася помилка під час завантаження завдань'
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadTasks();
-
-    return () => {
-      controller.abort();
-    };
-  }, [isLoading]);
-
-  useEffect(() => {
-    if (tasks.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    }
-    const activeCount = tasks.filter((t) => t.status !== 'done').length;
-    document.title = `Канбан (${activeCount} активних)`;
-  }, [tasks]);
-
-  const handleAddTask = (
-    title: string,
-    assignee: string,
-    status: TaskStatus
-  ) => {
-    const nextId =
-      tasks.length > 0 ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
-
-    const newTask: Task = {
-      id: nextId,
-      title,
-      assignee,
-      status,
-    };
-    setTasks((prev) => [newTask, ...prev]);
-  };
-
-  const handleStatusChange = (id: number, newStatus: TaskStatus) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, status: newStatus } : task
-      )
-    );
-  };
-
-  const handleDeleteTask = (id: number) => {
-    setTasks((prev) => {
-      const updated = prev.filter((task) => task.id !== id);
-      if (updated.length === 0) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-      return updated;
-    });
-  };
-
-  const handleReloadFromApi = async () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setTasks([]);
-    setIsLoading(true);
-    setError(null);
-    try {
-      const apiTasks = await fetchInitialTasks();
-      setTasks(apiTasks);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Не вдалося оновити дані з сервера'
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  const { tasks, isLoading, error, changeStatus, deleteTask, reloadFromApi } =
+    useTasks();
   const todoTasks = tasks.filter((t) => t.status === 'todo');
   const inProgressTasks = tasks.filter((t) => t.status === 'in-progress');
   const doneTasks = tasks.filter((t) => t.status === 'done');
@@ -125,7 +14,7 @@ export function BoardPage() {
     <div className="app-container">
       <Header totalTasks={tasks.length} doneTasks={doneTasks.length} />
       <main>
-        <AddTaskForm onAddTask={handleAddTask} />
+        <AddTaskForm />
 
         {isLoading && (
           <div className="state-box" role="status">
@@ -139,7 +28,7 @@ export function BoardPage() {
             <button
               type="button"
               className="secondary-btn"
-              onClick={handleReloadFromApi}
+              onClick={reloadFromApi}
             >
               Спробувати ще раз
             </button>
@@ -152,7 +41,7 @@ export function BoardPage() {
             <button
               type="button"
               className="secondary-btn"
-              onClick={handleReloadFromApi}
+              onClick={reloadFromApi}
             >
               Завантажити початкові задачі з API
             </button>
@@ -165,22 +54,22 @@ export function BoardPage() {
               title="До виконання"
               status="todo"
               tasks={todoTasks}
-              onStatusChange={handleStatusChange}
-              onDelete={handleDeleteTask}
+              onStatusChange={changeStatus}
+              onDelete={deleteTask}
             />
             <KanbanColumn
               title="У роботі"
               status="in-progress"
               tasks={inProgressTasks}
-              onStatusChange={handleStatusChange}
-              onDelete={handleDeleteTask}
+              onStatusChange={changeStatus}
+              onDelete={deleteTask}
             />
             <KanbanColumn
               title="Виконано"
               status="done"
               tasks={doneTasks}
-              onStatusChange={handleStatusChange}
-              onDelete={handleDeleteTask}
+              onStatusChange={changeStatus}
+              onDelete={deleteTask}
             />
           </div>
         )}

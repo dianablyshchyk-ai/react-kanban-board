@@ -1,9 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchTaskById } from '../api/tasksApi';
+import { useTasks } from '../context/TasksContext';
 import type { Subtask, Task, TaskPriority, TaskStatus } from '../types/task';
-
-const STORAGE_KEY = 'kanban_tasks_v2';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: 'До виконання',
@@ -17,46 +16,16 @@ const PRIORITY_LABELS: Record<TaskPriority, string> = {
   high: 'Високий',
 };
 
-function getLocalTask(id: number): Task | null {
-  if (Number.isNaN(id)) return null;
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return null;
-  try {
-    const tasks = JSON.parse(saved) as Task[];
-    return tasks.find((t) => t.id === id) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function saveTaskToLocalStorage(updatedTask: Task): void {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return;
-  try {
-    const tasks = JSON.parse(saved) as Task[];
-    const exists = tasks.some((t) => t.id === updatedTask.id);
-    const nextTasks = exists
-      ? tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t))
-      : [updatedTask, ...tasks];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
-  } catch {
-    // Ігноруємо помилку парсингу сховища
-  }
-}
-
 export function TaskDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const taskId = Number(id);
-  const initialLocalTask = getLocalTask(taskId);
-
-  const [task, setTask] = useState<Task | null>(initialLocalTask);
-  const [isLoading, setIsLoading] = useState<boolean>(
-    !initialLocalTask && !Number.isNaN(taskId)
-  );
+  const { tasks, updateTask, getTaskNumber } = useTasks();
+  const existingTask = Number.isNaN(taskId)? null : (tasks.find((t) => t.id === taskId) ?? null);
+  const [fetchedTask, setFetchedTask] = useState<Task | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(
     Number.isNaN(taskId) ? 'Некоректний ідентифікатор завдання' : null
   );
-
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editAssignee, setEditAssignee] = useState('');
@@ -65,9 +34,10 @@ export function TaskDetailsPage() {
   const [editDueDate, setEditDueDate] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
+  const task = existingTask ?? fetchedTask;
 
   useEffect(() => {
-    if (initialLocalTask || Number.isNaN(taskId)) {
+    if (existingTask || Number.isNaN(taskId)) {
       return;
     }
 
@@ -78,7 +48,7 @@ export function TaskDetailsPage() {
         setIsLoading(true);
         setError(null);
         const apiTask = await fetchTaskById(taskId, controller.signal);
-        setTask(apiTask);
+        setFetchedTask(apiTask);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setError(
@@ -97,7 +67,7 @@ export function TaskDetailsPage() {
     return () => {
       controller.abort();
     };
-  }, [taskId, initialLocalTask]);
+  }, [taskId, existingTask]);
 
   function startEditing() {
     if (!task) return;
@@ -124,8 +94,8 @@ export function TaskDetailsPage() {
       description: editDescription.trim() || undefined,
     };
 
-    setTask(updatedTask);
-    saveTaskToLocalStorage(updatedTask);
+    updateTask(updatedTask);
+    setFetchedTask(updatedTask);
     setIsEditing(false);
   }
 
@@ -145,8 +115,8 @@ export function TaskDetailsPage() {
       subtasks: [...currentSubtasks, newItem],
     };
 
-    setTask(updatedTask);
-    saveTaskToLocalStorage(updatedTask);
+    updateTask(updatedTask);
+    setFetchedTask(updatedTask);
     setNewSubtaskTitle('');
   }
 
@@ -161,8 +131,8 @@ export function TaskDetailsPage() {
       subtasks: updatedSubtasks,
     };
 
-    setTask(updatedTask);
-    saveTaskToLocalStorage(updatedTask);
+    updateTask(updatedTask);
+    setFetchedTask(updatedTask);
   }
 
   function handleDeleteSubtask(subtaskId: number) {
@@ -176,16 +146,14 @@ export function TaskDetailsPage() {
       subtasks: updatedSubtasks,
     };
 
-    setTask(updatedTask);
-    saveTaskToLocalStorage(updatedTask);
+    updateTask(updatedTask);
+    setFetchedTask(updatedTask);
   }
 
   const subtasks = task?.subtasks ?? [];
   const completedCount = subtasks.filter((s) => s.completed).length;
   const progressPercent =
-    subtasks.length > 0
-      ? Math.round((completedCount / subtasks.length) * 100)
-      : 0;
+    subtasks.length > 0 ? Math.round((completedCount / subtasks.length) * 100) : 0;
   const currentPriority: TaskPriority = task?.priority ?? 'medium';
 
   return (
@@ -215,7 +183,9 @@ export function TaskDetailsPage() {
         <article className="task-details-card">
           <div className="task-details-header">
             <div className="details-badges">
-              <span className="task-id">Завдання #{task.id}</span>
+              <span className="task-id">
+                Завдання #{getTaskNumber(task.id)}
+              </span>
               <span className={`status-badge status-${task.status}`}>
                 {STATUS_LABELS[task.status]}
               </span>
@@ -376,6 +346,7 @@ export function TaskDetailsPage() {
               <div
                 className="progress-bar-track"
                 role="progressbar"
+                aria-label="Прогрес виконання підзавдань"
                 aria-valuenow={progressPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}

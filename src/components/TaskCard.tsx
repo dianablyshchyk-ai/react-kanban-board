@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTasks } from '../context/TasksContext';
 import type { Task, TaskPriority, TaskStatus } from '../types/task';
 
 interface TaskCardProps {
@@ -14,13 +15,14 @@ const PRIORITY_BADGE_TEXT: Record<TaskPriority, string> = {
 };
 
 export function TaskCard({ task, onStatusChange, onDelete }: TaskCardProps) {
+  const { getTaskNumber } = useTasks();
   const subtasks = task.subtasks ?? [];
   const completedSubtasks = subtasks.filter((s) => s.completed).length;
 
   return (
     <article className="task-card">
       <div className="task-card-header">
-        <span className="task-id">#{task.id}</span>
+        <span className="task-id">#{getTaskNumber(task.id)}</span>
         <button
           type="button"
           className="delete-btn"

@@ -401,8 +401,8 @@
 }
 
 .priority-medium {
-  background: rgba(57, 97, 238, 0.14);
-  color: #3961ee;
+  background: #e3e9fd;
+  color: #2244c8;
 }
 
 .priority-high {
@@ -646,4 +646,50 @@
 .subtask-item.is-completed .subtask-checkbox-label span {
   text-decoration: line-through;
   color: #64748b;
+}
+
+/* Форма додавання завдання з валідацією React Hook Form + Zod */
+.add-form {
+  align-items: flex-start;
+}
+
+.form-field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-title {
+  flex: 2;
+  min-width: 220px;
+}
+
+.field-assignee {
+  flex: 1;
+  min-width: 170px;
+}
+
+.form-field-wrap input[aria-invalid='true'] {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.field-error {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.form-submit-error {
+  width: 100%;
+  margin-top: 4px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #3961ee;
+  outline-offset: 2px;
 }

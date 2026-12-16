@@ -35,7 +35,6 @@ export async function fetchInitialTasks(signal?: AbortSignal): Promise<Task[]> {
 
   const todosData: DummyTodosResponse = await todosRes.json();
   const usersData: DummyUsersResponse = await usersRes.json();
-
   const usersMap = new Map<number, string>();
   usersData.users.forEach((user) => {
     usersMap.set(user.id, `${user.firstName} ${user.lastName}`);
@@ -88,5 +87,33 @@ export async function fetchTaskById(
     title: todo.todo,
     assignee,
     status: todo.completed ? 'done' : 'todo',
+  };
+}
+export async function createTaskApi(
+  title: string,
+  assignee: string,
+  status: TaskStatus
+): Promise<Task> {
+  const response = await fetch(`${BASE_URL}/todos/add`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      todo: title,
+      completed: status === 'done',
+      userId: 1,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Не вдалося створити завдання на сервері');
+  }
+
+  const created: DummyTodo = await response.json();
+
+  return {
+    id: created.id,
+    title: created.todo,
+    assignee: assignee || 'Не призначено',
+    status,
   };
 }

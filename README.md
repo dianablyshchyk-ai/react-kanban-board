@@ -4,7 +4,7 @@
 
 **Поточний реалізований рівень:** C (спільний стан через `Context + useReducer`, власний хук `useTasks`, форма на `React Hook Form + Zod`, маршрутизація React Router, доступність WCAG 2.1 AA).
 
-**Адреса застосунку на Vercel:** _буде додано після деплою_
+**Адреса застосунку на Vercel:**(https://react-kanban-board-lime.vercel.app/)
 
 ## Локальний запуск
 

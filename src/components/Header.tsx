@@ -1,9 +1,10 @@
-interface HeaderProps {
-  totalTasks: number;
-  doneTasks: number;
-}
+import { useTasks } from '../context/TasksContext';
 
-export function Header({ totalTasks, doneTasks }: HeaderProps) {
+export function Header() {
+  const { tasks } = useTasks();
+  const totalTasks = tasks.length;
+  const doneTasks = tasks.filter((t) => t.status === 'done').length;
+
   return (
     <header className="header">
       <div>

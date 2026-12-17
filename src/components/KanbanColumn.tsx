@@ -1,40 +1,46 @@
-import type { Task, TaskStatus } from '../types/task';
-import { TaskCard } from './TaskCard';
+import type { ReactNode } from 'react';
 
 interface KanbanColumnProps {
-  title: string;
-  status: TaskStatus;
-  tasks: Task[];
-  onStatusChange: (id: number, newStatus: TaskStatus) => void;
-  onDelete: (id: number) => void;
+  children: ReactNode;
 }
 
-export function KanbanColumn({
-  title,
-  tasks,
-  onStatusChange,
-  onDelete,
-}: KanbanColumnProps) {
-  return (
-    <section className="kanban-column">
-      <div className="column-header">
-        <h2>{title}</h2>
-        <span className="column-count">{tasks.length}</span>
-      </div>
-      <div className="column-list">
-        {tasks.length === 0 ? (
-          <p className="empty-column">Немає завдань</p>
-        ) : (
-          tasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onStatusChange={onStatusChange}
-              onDelete={onDelete}
-            />
-          ))
-        )}
-      </div>
-    </section>
-  );
+interface KanbanColumnHeaderProps {
+  title: string;
+  count: number;
 }
+
+interface KanbanColumnListProps {
+  children: ReactNode;
+}
+
+interface KanbanColumnEmptyProps {
+  message?: string;
+}
+
+export function KanbanColumn({ children }: KanbanColumnProps) {
+  return <section className="kanban-column">{children}</section>;
+}
+
+KanbanColumn.Header = function KanbanColumnHeader({
+  title,
+  count,
+}: KanbanColumnHeaderProps) {
+  return (
+    <div className="column-header">
+      <h2>{title}</h2>
+      <span className="column-count">{count}</span>
+    </div>
+  );
+};
+
+KanbanColumn.List = function KanbanColumnList({
+  children,
+}: KanbanColumnListProps) {
+  return <div className="column-list">{children}</div>;
+};
+
+KanbanColumn.Empty = function KanbanColumnEmpty({
+  message = 'Немає завдань',
+}: KanbanColumnEmptyProps) {
+  return <p className="empty-column">{message}</p>;
+};

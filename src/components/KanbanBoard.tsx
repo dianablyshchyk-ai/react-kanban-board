@@ -1,5 +1,13 @@
 import { KanbanColumn } from './KanbanColumn';
+import { TaskCard } from './TaskCard';
 import { useTasks } from '../context/TasksContext';
+import type { TaskStatus } from '../types/task';
+
+const COLUMNS: { title: string; status: TaskStatus }[] = [
+  { title: 'До виконання', status: 'todo' },
+  { title: 'У роботі', status: 'in-progress' },
+  { title: 'Виконано', status: 'done' },
+];
 
 export function KanbanBoard() {
   const { tasks, isLoading, error, changeStatus, deleteTask, reloadFromApi } =
@@ -43,33 +51,31 @@ export function KanbanBoard() {
     );
   }
 
-  const todoTasks = tasks.filter((t) => t.status === 'todo');
-  const inProgressTasks = tasks.filter((t) => t.status === 'in-progress');
-  const doneTasks = tasks.filter((t) => t.status === 'done');
-
   return (
     <div className="board-grid">
-      <KanbanColumn
-        title="До виконання"
-        status="todo"
-        tasks={todoTasks}
-        onStatusChange={changeStatus}
-        onDelete={deleteTask}
-      />
-      <KanbanColumn
-        title="У роботі"
-        status="in-progress"
-        tasks={inProgressTasks}
-        onStatusChange={changeStatus}
-        onDelete={deleteTask}
-      />
-      <KanbanColumn
-        title="Виконано"
-        status="done"
-        tasks={doneTasks}
-        onStatusChange={changeStatus}
-        onDelete={deleteTask}
-      />
+      {COLUMNS.map(({ title, status }) => {
+        const columnTasks = tasks.filter((t) => t.status === status);
+
+        return (
+          <KanbanColumn key={status}>
+            <KanbanColumn.Header title={title} count={columnTasks.length} />
+            <KanbanColumn.List>
+              {columnTasks.length === 0 ? (
+                <KanbanColumn.Empty />
+              ) : (
+                columnTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onStatusChange={changeStatus}
+                    onDelete={deleteTask}
+                  />
+                ))
+              )}
+            </KanbanColumn.List>
+          </KanbanColumn>
+        );
+      })}
     </div>
   );
 }

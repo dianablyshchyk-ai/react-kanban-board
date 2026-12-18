@@ -25,11 +25,7 @@ export function KanbanBoard() {
     return (
       <div className="state-box state-error" role="alert">
         <p>{error}</p>
-        <button
-          type="button"
-          className="secondary-btn"
-          onClick={reloadFromApi}
-        >
+        <button type="button" className="secondary-btn" onClick={reloadFromApi}>
           Спробувати ще раз
         </button>
       </div>
@@ -40,11 +36,7 @@ export function KanbanBoard() {
     return (
       <div className="state-box">
         <p>Список завдань порожній.</p>
-        <button
-          type="button"
-          className="secondary-btn"
-          onClick={reloadFromApi}
-        >
+        <button type="button" className="secondary-btn" onClick={reloadFromApi}>
           Завантажити початкові задачі з API
         </button>
       </div>

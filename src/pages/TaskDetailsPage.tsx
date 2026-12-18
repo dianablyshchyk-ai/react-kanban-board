@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchTaskById } from '../api/tasksApi';
 import { SubtasksChecklist } from '../components/SubtasksChecklist';
 import { TaskDetailsInfo } from '../components/TaskDetailsInfo';
 import { useTasks } from '../context/TasksContext';
@@ -9,54 +7,14 @@ import type { Task } from '../types/task';
 export function TaskDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const taskId = Number(id);
-  const { tasks, updateTask, getTaskNumber } = useTasks();
+  const { tasks, isLoading, updateTask, getTaskNumber } = useTasks();
 
-  const existingTask = Number.isNaN(taskId) ? null : (tasks.find((t) => t.id === taskId) ?? null);
-
-  const [fetchedTask, setFetchedTask] = useState<Task | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(
-    Number.isNaN(taskId) ? 'Некоректний ідентифікатор завдання' : null
-  );
-
-  const task = existingTask ?? fetchedTask;
-
-  useEffect(() => {
-    if (existingTask || Number.isNaN(taskId)) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    async function loadTask() {
-      try {
-        setIsLoading(true);
-        setError(null);
-        const apiTask = await fetchTaskById(taskId, controller.signal);
-        setFetchedTask(apiTask);
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          setError(
-            err instanceof Error ? err.message : 'Не вдалося завантажити задачу'
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadTask();
-
-    return () => {
-      controller.abort();
-    };
-  }, [taskId, existingTask]);
+  const task = Number.isNaN(taskId)
+    ? null
+    : (tasks.find((t) => t.id === taskId) ?? null);
 
   function handleUpdateTask(updatedTask: Task) {
     updateTask(updatedTask);
-    setFetchedTask(updatedTask);
   }
 
   return (
@@ -73,16 +31,20 @@ export function TaskDetailsPage() {
         </div>
       )}
 
-      {error && (
+      {!isLoading && !task && (
         <div className="state-box state-error" role="alert">
-          <p>{error}</p>
+          <p>
+            {Number.isNaN(taskId)
+              ? 'Некоректний ідентифікатор завдання'
+              : `Завдання #${taskId} не знайдено на дошці або його було видалено.`}
+          </p>
           <Link to="/" className="secondary-btn">
             На головну
           </Link>
         </div>
       )}
 
-      {!isLoading && !error && task && (
+      {!isLoading && task && (
         <article className="task-details-card">
           <TaskDetailsInfo
             task={task}

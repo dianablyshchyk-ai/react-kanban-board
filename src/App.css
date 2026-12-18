@@ -336,7 +336,7 @@
 
 .status-in-progress {
   background: rgba(57, 97, 238, 0.15);
-  color: #3961ee;
+  color: #1d4ed8;
 }
 
 .status-done {
@@ -692,4 +692,36 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid #3961ee;
   outline-offset: 2px;
+}
+
+/* ВІкно повідомлення про завдання */
+.toast-success {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 26px;
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  font-size: 0.98rem;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  animation: toastSlideIn 0.25s ease-out;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }

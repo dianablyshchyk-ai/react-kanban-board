@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useTasks } from '../context/TasksContext';
@@ -20,8 +20,9 @@ const addTaskSchema = z.object({
 type AddTaskFormValues = z.infer<typeof addTaskSchema>;
 
 export function AddTaskForm() {
-  const { addTask } = useTasks();
+  const { tasks, addTask } = useTasks();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -37,11 +38,26 @@ export function AddTaskForm() {
     },
   });
 
+  useEffect(() => {
+    if (!successMessage) return;
+
+    const timer = window.setTimeout(() => {
+      setSuccessMessage(null);
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [successMessage]);
+
   const onSubmit = async (data: AddTaskFormValues) => {
     try {
       setSubmitError(null);
+      setSuccessMessage(null);
+      const nextTaskNumber = tasks.length + 1;
       await addTask(data.title, data.assignee || 'Не призначено', data.status);
       reset();
+      setSuccessMessage(`Завдання успішно створено, номер: #${nextTaskNumber}`);
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : 'Не вдалося додати завдання'
@@ -60,10 +76,11 @@ export function AddTaskForm() {
           type="text"
           placeholder="Назва нового завдання..."
           aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? 'new-task-title-error' : undefined}
           {...register('title')}
         />
         {errors.title && (
-          <span className="field-error" role="alert">
+          <span id="new-task-title-error" className="field-error" role="alert">
             {errors.title.message}
           </span>
         )}
@@ -78,10 +95,17 @@ export function AddTaskForm() {
           type="text"
           placeholder="Виконавець (напр. Олена)"
           aria-invalid={Boolean(errors.assignee)}
+          aria-describedby={
+            errors.assignee ? 'new-task-assignee-error' : undefined
+          }
           {...register('assignee')}
         />
         {errors.assignee && (
-          <span className="field-error" role="alert">
+          <span
+            id="new-task-assignee-error"
+            className="field-error"
+            role="alert"
+          >
             {errors.assignee.message}
           </span>
         )}
@@ -106,6 +130,12 @@ export function AddTaskForm() {
         <p className="field-error form-submit-error" role="alert">
           {submitError}
         </p>
+      )}
+
+      {successMessage && (
+        <div className="toast-success" role="status" aria-live="polite">
+          {successMessage}
+        </div>
       )}
     </form>
   );

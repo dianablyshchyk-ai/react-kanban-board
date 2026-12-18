@@ -11,7 +11,9 @@ export function SubtasksChecklist({ task, onUpdate }: SubtasksChecklistProps) {
   const subtasks = task.subtasks ?? [];
   const completedCount = subtasks.filter((s) => s.completed).length;
   const progressPercent =
-    subtasks.length > 0 ? Math.round((completedCount / subtasks.length) * 100) : 0;
+    subtasks.length > 0
+      ? Math.round((completedCount / subtasks.length) * 100)
+      : 0;
 
   function handleAddSubtask(e: FormEvent) {
     e.preventDefault();

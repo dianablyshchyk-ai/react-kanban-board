@@ -37,7 +37,11 @@ interface TasksStoreState {
   error: string | null;
   loadInitialTasks: (signal?: AbortSignal) => Promise<void>;
   getTaskNumber: (id: number) => number;
-  addTask: (title: string, assignee: string, status: TaskStatus) => Promise<void>;
+  addTask: (
+    title: string,
+    assignee: string,
+    status: TaskStatus
+  ) => Promise<void>;
   updateTask: (updatedTask: Task) => void;
   changeStatus: (id: number, newStatus: TaskStatus) => void;
   deleteTask: (id: number) => void;
@@ -67,7 +71,9 @@ export const useTasksStore = create<TasksStoreState>((set, get) => ({
         set({
           isLoading: false,
           error:
-            err instanceof Error ? err.message : 'Сталася помилка під час завантаження завдань',
+            err instanceof Error
+              ? err.message
+              : 'Сталася помилка під час завантаження завдань',
         });
       }
     }
@@ -76,7 +82,7 @@ export const useTasksStore = create<TasksStoreState>((set, get) => ({
   getTaskNumber: (id: number) => {
     const { tasks } = get();
     const index = tasks.findIndex((t) => t.id === id);
-    if (index === -1) return 1;
+    if (index === -1) return id;
     const customCount = tasks.filter((t) => t.id >= 255).length;
     if (index < customCount) {
       return tasks.length - index;
@@ -88,7 +94,9 @@ export const useTasksStore = create<TasksStoreState>((set, get) => ({
     const created = await createTaskApi(title, assignee, status);
     const { tasks } = get();
     const idAlreadyExists = tasks.some((t) => t.id === created.id);
-    const uniqueId = idAlreadyExists ? Math.max(...tasks.map((t) => t.id), created.id) + 1 : created.id;
+    const uniqueId = idAlreadyExists
+      ? Math.max(...tasks.map((t) => t.id), created.id) + 1
+      : created.id;
 
     const nextTasks = [{ ...created, id: uniqueId }, ...tasks];
     set({ tasks: nextTasks });
@@ -98,7 +106,9 @@ export const useTasksStore = create<TasksStoreState>((set, get) => ({
   updateTask: (updatedTask: Task) => {
     const { tasks } = get();
     const exists = tasks.some((t) => t.id === updatedTask.id);
-    const nextTasks = exists ? tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)) : [updatedTask, ...tasks];
+    const nextTasks = exists
+      ? tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t))
+      : [updatedTask, ...tasks];
     set({ tasks: nextTasks });
     syncSideEffects(nextTasks, false);
   },
@@ -128,7 +138,9 @@ export const useTasksStore = create<TasksStoreState>((set, get) => ({
       set({
         isLoading: false,
         error:
-          err instanceof Error ? err.message : 'Не вдалося оновити дані з сервера',
+          err instanceof Error
+            ? err.message
+            : 'Не вдалося оновити дані з сервера',
       });
     }
   },

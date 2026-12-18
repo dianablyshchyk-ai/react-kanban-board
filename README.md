@@ -4,13 +4,13 @@
 
 **Поточний реалізований рівень:** B (спільний стан на `Zustand`, патерни `State Colocation` і `Compound Components`, власний хук `useTasks`, форма на `React Hook Form + Zod`, маршрутизація React Router, доступність WCAG 2.1 AA).
 
-**Адреса застосунку на Vercel:** [https://react-kanban-board-lime.vercel.app/](https://react-kanban-board-lime.vercel.app/)
+**Адреса застосунку на Vercel:** [https://react-kanban-board-lime.vercel.app/]
 
 ## Локальний запуск
 
 1. Клонувати репозиторій та перейти в директорію проєкту:
    ```bash
-   git clone [https://github.com/dianablyshchyk-ai/react-kanban-board.git](https://github.com/dianablyshchyk-ai/react-kanban-board.git)
+   git clone [https://github.com/dianablyshchyk-ai/react-kanban-board.git]
    cd react-kanban-board
    ```
 
@@ -51,6 +51,8 @@ flowchart TD
   KanbanColumn --> ListSub["KanbanColumn.List"]
   ListSub --> EmptySub["KanbanColumn.Empty"]
   ListSub --> TaskCard
+  DetailsPage --> TaskDetailsInfo
+  DetailsPage --> SubtasksChecklist
 
   AddTaskForm -- "addTask" --> Store
   TaskCard -- "onStatusChange / onDelete" --> Store
@@ -77,7 +79,8 @@ flowchart TD
 У простій реалізації `KanbanColumn` приймав 5 пропсів (`title`, `status`, `tasks`, `onStatusChange`, `onDelete`) і всередині жорстко рендерив `TaskCard`. Це створювало *prop drilling* та обмежувало гнучкість: щоб змінити порядок блоків, додати фільтр у шапку чи відобразити інший контент у колонці, доводилося б постійно розширювати інтерфейс пропсів новими прапорцями. З **Compound Components** розмітка стає декларативною та гнучкою — структура колонки легко збирається в `KanbanBoard` без передачі зайвих пропсів.
 
 ### 2. State Colocation (Колокація стану на `BoardPage`)
-Коренева сторінка `BoardPage` не містить бізнес-логіки та не підписана на глобальний стан — вона лише будує дерево компонентів (`Header`, `AddTaskForm`, `KanbanBoard`). Кожен компонент (`Header` для статистики, `KanbanBoard` для списку та станів завантаження/помилки) сам звертається до стору `useTasksStore`.
+- **`BoardPage`** не містить бізнес-логіки та не підписана на глобальний стан — вона лише будує дерево компонентів (`Header`, `AddTaskForm`, `KanbanBoard`). Кожен компонент (`Header` для статистики, `KanbanBoard` для списку та станів завантаження/помилки) сам звертається до стору `useTasksStore`.
+- **`TaskDetailsPage`** також декомпозовано: перегляд і редагування деталей винесено в `TaskDetailsInfo`, а чек-лист підзавдань — у `SubtasksChecklist`.
 
 **Чим це краще за простий підхід:**
 Коли весь стан збирається в `BoardPage`, зміна однієї картки змушує перемальовувати всю сторінку. Колокація стану ізолює відповідальність, робить файли меншими та спрощує підтримку.
@@ -89,3 +92,18 @@ flowchart TD
 - **Головна сторінка (`/`):** `0 issues` (`Critical: 0`, `Serious: 0`, `Moderate: 0`, `Minor: 0`)
 - **Сторінка деталей завдання (`/task/:id`):** `0 issues` (`Critical: 0`, `Serious: 0`, `Moderate: 0`, `Minor: 0`)
 - **Навігація з клавіатури:** усі елементи форми, посилання на картки, випадаючі списки статусів, чекбокси підзавдань та кнопки мають видимий фокус-індикатор, коректні `label` та ARIA-атрибути (`aria-invalid`, `aria-describedby`, `aria-label`).
+
+## Підсумок по рівнях
+
+- **Рівень E:** створено базовий застосунок на Vite + React + TypeScript, налаштовано збереження даних у `localStorage`, побудовано дерево компонентів.
+- **Рівень D:** додано маршрутизацію через React Router (`/` та `/task/:id`), інтеграцію з DummyJSON API через модуль `src/api/tasksApi.ts` із підтримкою `AbortController`, оновлено стилізацію.
+- **Рівень C:** реалізовано спільний стан (`Context + useReducer`) та власний хук `useTasks`, валідовану форму на `React Hook Form + Zod`, пройдено перевірку доступності WCAG 2.1 AA (`0 issues`), додано діаграму Mermaid.
+- **Рівень B:** спільний стан мігровано на `Zustand` (`useTasksStore`), реалізовано патерни `Compound Components` (для `KanbanColumn`) та `State Colocation` (декомпозиція `BoardPage` і `TaskDetailsPage`), оновлено документацію.
+
+## Використання AI
+
+У процесі розробки та рефакторингу використовувався **Google Gemini**:
+- для допомоги з декомпозицією великих компонентів (`BoardPage`, `TaskDetailsPage`) за принципом `State Colocation`;
+- для міграції спільного стану з `Context + useReducer` на `Zustand` зі збереженням синхронізації з `localStorage` та API;
+- для оформлення документації `README.md` та діаграми в Mermaid.
+Усі запропоновані зміни було самостійно інтегровано, перевірено збіркою (`npm run build`) та протестовано у застосунку.
